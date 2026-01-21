@@ -34,13 +34,13 @@ jobs:
     steps:
       - name: Checkout code
         if: github.event_name == 'repository_dispatch'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: ${{ github.event.client_payload.ref }}
 
       - name: Checkout code
         if: github.event_name != 'repository_dispatch'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set environment variables
         # Set the ref variable to the ref from the client payload coming from integrations-npm-packages, or fallback to the triggering ref
