@@ -1,0 +1,6 @@
+serviceAccount:
+  # Annotations to add to the service account
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::055032015684:role/stage1-crawler-worker-role"
+
+extraEnv: {}

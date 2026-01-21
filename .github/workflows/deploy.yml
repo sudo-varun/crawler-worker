@@ -1,0 +1,144 @@
+name: deploy
+
+env:
+  RELEASE_NAME: crawler-worker
+  REPO_NAME: crawler-worker
+  NAMESPACE: platform
+  SOPS_VERSION: ${{ vars.SOPS_VERSION }}
+
+on:
+  push:
+    tags:
+      - dev
+      - test
+      - stage
+      - staging
+      - prod
+      - production
+    branches:
+      - main
+      - release
+  repository_dispatch:
+    types: [deploy]
+    
+jobs:
+  deploy:
+    runs-on: self-hosted
+    timeout-minutes: 25
+    permissions:
+      id-token: write
+      contents: read
+      actions: read
+      packages: read
+
+    steps:
+      - name: Checkout code
+        if: github.event_name == 'repository_dispatch'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.client_payload.ref }}
+
+      - name: Checkout code
+        if: github.event_name != 'repository_dispatch'
+        uses: actions/checkout@v4
+
+      - name: Set environment variables
+        # Set the ref variable to the ref from the client payload coming from integrations-npm-packages, or fallback to the triggering ref
+        run: |
+          ref=${{ github.event.client_payload.ref || github.ref }}
+          ref_name="${ref##*/}"
+
+          case $ref_name in
+            dev)
+              environment=dev
+              ;;
+            test|release)
+              environment=test
+              ;;
+            stage|staging)
+              environment=stage
+              ;;
+            prod|production|main)
+              environment=prod
+              ;;
+            *)
+              echo "Invalid branch name. No environment set." && exit 1
+              ;;
+          esac
+
+          echo "AWS_ACCOUNT_ID=$(echo ${{ vars.AWS_ACCOUNTS }} | base64 --decode | jq --raw-output .${environment})" >> $GITHUB_ENV
+          echo "ENVIRONMENT=${environment}" >> $GITHUB_ENV
+          echo "IMAGE_TAG=$(date +%Y%m%d%H%M)-${GITHUB_SHA:0:10}-${{ github.run_number }}" >> $GITHUB_ENV
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/github-actions-role
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: AWS ECR
+        uses: kciter/aws-ecr-action@master
+        with:
+          access_key_id: ${{ env.AWS_ACCESS_KEY_ID }}
+          secret_access_key: ${{ env.AWS_SECRET_ACCESS_KEY }}
+          account_id: ${{ vars.AWS_ECR_ACCOUNT_ID }}
+          repo: ${{ env.REPO_NAME }}
+          region: ${{ vars.AWS_REGION }}
+          tags: latest,${{ env.IMAGE_TAG }}
+          extra_build_args: --build-arg NPM_TOKEN=${{ secrets.GITHUB_TOKEN }} --build-arg ENVIRONMENT=${{ env.ENVIRONMENT }}
+
+      - name: Get kubeconfig
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            KUBE_CONFIG_DATA, ${{ env.ENVIRONMENT }}/kubeconfig
+          parse-json-secrets: false
+
+      - name: Deploy to EKS using Helm
+        uses: koslibpro/helm-eks-action@master
+        with:
+          plugins: "https://github.com/jkroepke/helm-secrets"
+          command: |
+            echo "Triggering deployment"
+            echo "ENVIRONMENT: ${ENVIRONMENT}"
+            echo "NAMESPACE: ${NAMESPACE}"
+            echo "RELEASE_NAME: ${RELEASE_NAME}"
+            echo "IMAGE_TAG: ${IMAGE_TAG}"
+
+            wget --no-verbose -O /usr/local/bin/sops "https://github.com/mozilla/sops/releases/download/${SOPS_VERSION}/sops-${SOPS_VERSION}.linux"
+            chmod +x /usr/local/bin/sops
+
+            touch "./chart/values.yaml" "./chart/values-${ENVIRONMENT}.yaml" "./chart/values-${ENVIRONMENT}.secrets.yaml"
+            helm \
+              secrets \
+              upgrade \
+              --install \
+              --wait \
+              --atomic \
+              --timeout 10m0s \
+              --namespace "${NAMESPACE}" \
+              --set image.tag="${IMAGE_TAG}" \
+              -f "./chart/values.yaml" \
+              -f "./chart/values-${ENVIRONMENT}.yaml" \
+              -f "./chart/values-${ENVIRONMENT}.secrets.yaml" \
+              "${RELEASE_NAME}" \
+              ./chart/
+
+      - name: Send Slack notification
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          fields: repo,message,commit,author,ref,took
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+      - name: Send Slack notification to build-alert channnel
+        if: failure()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          fields: repo,message,commit,author,ref,took
+          channel: ${{ vars.SLACK_BUILD_ALERT_CHANNEL }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

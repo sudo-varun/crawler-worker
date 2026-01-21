@@ -1,0 +1,121 @@
+serviceAccount:
+  # Annotations to add to the service account
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::346632356197:role/prod1-crawler-worker-role"
+
+keda:
+  minReplicas: 10
+  maxReplicas: 80
+  triggers:
+  - type: aws-sqs-queue
+    metadata:
+      queueURL: https://sqs.us-east-1.amazonaws.com/346632356197/prod1-node_pre_crawl
+      queueLength: "500"
+      awsRegion: us-east-1
+      identityOwner: operator
+  - type: aws-sqs-queue
+    metadata:
+      queueURL: https://sqs.us-east-1.amazonaws.com/346632356197/prod1-node_crawl
+      queueLength: "100"
+      awsRegion: us-east-1
+      identityOwner: operator
+  - type: aws-sqs-queue
+    metadata:
+      queueURL: https://sqs.us-east-1.amazonaws.com/346632356197/prod1-node_optout
+      queueLength: "500"
+      awsRegion: us-east-1
+      identityOwner: operator
+  - type: aws-sqs-queue
+    metadata:
+      queueURL: https://sqs.us-east-1.amazonaws.com/346632356197/prod1-node_verify
+      queueLength: "500"
+      awsRegion: us-east-1
+      identityOwner: operator
+
+  behavior: {}
+    # scaleDown:
+    #   stabilizationWindowSeconds: 300
+    #   policies:
+    #   - type: Pods
+    #     value: 2
+    #     periodSeconds: 30
+    #     scaleUp:
+    #   selectPolicy: Min
+    # scaleUp:
+    #   stabilizationWindowSeconds: 300
+    #   policies:
+    #   - type: Pods
+    #     value: 4
+    #     periodSeconds: 30
+    #   selectPolicy: Max
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: crawler-worker
+          operator: Exists
+
+extraEnv:
+  ALT_SMTP_HOST: "smtp.sendgrid.net"
+  ALT_SMTP_USERNAME: "apikey"
+  APP_NAME: "production-deleteme"
+  AWS_REGION: "us-east-1"
+  bandwidth_account_id: "5009474"
+  bandwidth_callback_user: "abine_callback_user_dm_prod"
+  bandwidth_peer_id: "846733"
+  bandwidth_site_id: "110512"
+  bandwidth_username: "new-deleteme-api-user"
+  BUNDLE_WITHOUT: "test:development:mock"
+  BUNDLER_DEPLOYMENT_MODE: "true"
+  DB_HOST: "db-deleteme-writer.prod.joindeleteme.com"
+  DB_USERNAME: "deleteme-write"
+  DM1_USERNAME: "migrate_user"
+  DRUPAL_DB_HOST: "db-deleteme-writer.prod.joindeleteme.com"
+  DRUPAL_DB_USER: "drupaleasy"
+  EB_CONFIG_APP_CURRENT: "/var/app/current"
+  EXCEPTION_TARGET_EMAILS: "deleteme-auto@getabine.com,reena@abine.com,eric.usmanov@abine.com"
+  FULL_AUTOMATION: "yes"
+  INTRUSION_DETECTION_CACHE: "memcached.prod.abine.com:11211"
+  KLAVIYO_PUBLIC_KEY: "Y23qXE"
+  MAILFENCE_EMAIL: "nopenottoday@mailfence.com"
+  MAILFENCE_SMTP_USERNAME: "abineprivacyaccount1"
+  MAINTENANCE: "false"
+  MYLIFE_SUPPORT_EMAIL: "privacy@mylife.com"
+  NIMBLE_HOST: "beta.nimbleway.com"
+  NIMBLE_PORT: "7000"
+  NIMBLE_USERNAME: "account-abine-project-residential"
+  NODE_ENV: "production"
+  OXYLABS_HOST: "us-pr.oxylabs.io"
+  OXYLABS_PORT: "10000"
+  OXYLABS_RTC_HOST: "realtime.oxylabs.io"
+  OXYLABS_RTC_USERNAME: "abine"
+  PAYPAL_CLIENTID: "AYco10mfBtu6TklNj8LLkvrT-pXWRNFKEA3c4nDolE2H25r2JWq4QUDg8tBWT79NDE98ANNk6INWFSlJ"
+  PAYPAL_USER: "andrew_api1.getabine.com"
+  PDF_GENERATION_SERVICE_URL: "https://pdf-generator.abine.com/generate-pdf"
+  PLAID_CLIENT_ID: "589b6665bdc6a46786b97be7"
+  PLAID_ENV: "https://staging.plaid.com/"
+  PORT: "8080"
+  PROXY_HOST: "crawler-proxy.abine.com"
+  RACK_ENV: "production"
+  REFERRER_DEFAULT_PAYMENT: "paypal"
+  REFERRER_ENABLED: "true"
+  REFERRER_WAIT_DAYS: "30"
+  S3_STORE_BUCKET: "deleteme-store-prod1-346632356197"
+  SHORYUKEN_CONCURRENCY: "2"
+  SLAVE_DB_HOST: "db-deleteme-reader.prod.joindeleteme.com"
+  SMTP_HOST: "email-smtp.us-east-1.amazonaws.com"
+  STRIPE_PUBLIC_KEY: "pk_live_aAKPAwLcDJRJpG5VCBzft7pO"
+  TAP_API_URL: "https://tap.prod.joindeleteme.com"
+  TAP_API_USERNAME: "BS2Da1-74qwT1oeNFhJAnQ"
+  TMOBILE_USAGE_REPORT: "kiran@abine.com,adam@abine.com,andrew@abine.com,PromotionsQualityManagement@T-Mobile.com"
+  TOKEN_TIMEOUT_MINUTES: "30"
+  WHITELIST_IPS: "35.172.29.17"
+  IRONVEST_PLATFORM_URL: "https://emails.abine.com"
+  DELETEME_PLATFORM_URL: "api.joindeleteme.com"
+  MEMCACHED_SERVER: "memcached.prod.abine.com:11211"
+  CHROME_EXECUTABLE: "/usr/bin/google-chrome-stable"
+  MIN_CRAWL_SUCCESS_RATE: 10
+  CRAWL_QUERIES_TEST_SEQ_NUMBER: 1000
+  EMAILS_NOTIFIED_ON_SITE_PAUSE: "ross.barrett@joindeleteme.com,praveen.kumar@joindeleteme.com,eric.usmanov@joindeleteme.com,varun@joindeleteme.com,adam.bunn@joindeleteme.com,luke.swamy@joindeleteme.com,andrew.warr@joindeleteme.com,jason@joindeleteme.com"

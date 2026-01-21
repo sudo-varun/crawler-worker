@@ -1,0 +1,110 @@
+local:
+  blur_license_url: http://license-platform.192.168.1.11.xip.io
+  blur_email_url: http://email-platform.192.168.1.11.xip.io
+  blur_payment_url: http://payments-platform.192.168.1.11.xip.io
+  blockchain_bridge: http://localhost:5001
+  platform_host: localhost:3000
+  web_host: http://localhost:4200/delete-me
+
+  aws_account_id: '000000000000'
+  queue_base_url: http://localhost:4566
+  pre_crawl_site_queue: local-pre_crawl_site
+  crawl_site_queue: local-crawl_site
+  optout_site_queue: local-optout_site
+  email_confirm_queue: local-email_confirm
+  optout_verification_queue: local-optout_verification
+  crawl_google_queue: local-crawl_google
+  crawler_events: local-crawler_events
+  ranking_queue: local-ranking
+  node_optout_queue: varun-node-optout
+  node_verify_queue: local-node_verify
+  node_email_queue: local-node_email
+  node_crawl_queue: varun-crawl-node
+  node_pre_crawl_queue: local-node_pre_crawl
+  node_cache_removal_queue: local-cache_removal
+
+  id_archive_bucket: deleteme-id-archive-local
+  store_bucket: deleteme-store-local
+
+development:
+  blur_license_url: http://license-platform.192.168.1.11.xip.io
+  blur_email_url: http://email-platform.192.168.1.11.xip.io
+  blur_payment_url: http://payments-platform.192.168.1.11.xip.io
+  blockchain_bridge: http://localhost:5001
+  platform_host: localhost:3000
+  web_host: http://localhost:8099
+
+  aws_account_id: 587741081334
+  queue_base_url: https://sqs.us-east-1.amazonaws.com
+  pre_crawl_site_queue: dev1-pre_crawl_site
+  crawl_site_queue: dev1-crawl_site
+  optout_site_queue: dev1-optout_site
+  email_confirm_queue: dev1-email_confirm
+  optout_verification_queue: dev1-optout_verification
+  crawl_google_queue: dev1-crawl_google
+  crawler_events: dev1-crawler_events
+  ranking_queue: dev1-ranking
+  node_optout_queue: varun-node-optout
+  node_verify_queue: dev1-node_verify
+  node_email_queue: varun-email-confirm
+  node_crawl_queue: varun-crawl-node
+  node_pre_crawl_queue: dev1-node_pre_crawl
+  node_cache_removal_queue: dev1-cache_removal
+
+  id_archive_bucket: deleteme-id-archive-test1-705589134015
+  store_bucket: deleteme-store-dev1-587741081334
+
+production:
+  blur_license_url: https://license.abine.com
+  blur_email_url: https://emails.abine.com
+  blur_payment_url: https://payments.abine.com
+  platform_host: api.joindeleteme.com
+  web_host: https://joindeleteme.com
+
+  aws_account_id: 346632356197
+  queue_base_url: https://sqs.us-east-1.amazonaws.com
+  pre_crawl_site_queue: prod1-pre_crawl_site
+  crawl_site_queue: prod1-crawl_site
+  optout_site_queue: prod1-optout_site
+  email_confirm_queue: prod1-email_confirm
+  optout_verification_queue: prod1-optout_verification
+  crawl_google_queue: prod1-crawl_google
+  crawler_events: prod1-crawler_events
+  ranking_queue: prod1-ranking
+  node_optout_queue: prod1-node_optout
+  node_verify_queue: prod1-node_verify
+  node_email_queue: prod1-node_email
+  node_crawl_queue: prod1-node_crawl
+  node_pre_crawl_queue: prod1-node_pre_crawl
+  node_cache_removal_queue: prod1-cache_removal
+
+  id_archive_bucket: deleteme-id-archive-prod1-346632356197
+  store_bucket: deleteme-store-prod1-346632356197
+
+test:
+  blur_license_url: https://test-license.abine.com
+  blur_email_url: https://test-emails.abine.com
+  blur_payment_url: https://test-payments.abine.com
+  blockchain_bridge: http://ec2-23-21-154-24.compute-1.amazonaws.com:5001
+  platform_host: api.test.joindeleteme.com
+  web_host: https://test.joindeleteme.com
+
+  aws_account_id: 705589134015
+  queue_base_url: https://sqs.us-east-1.amazonaws.com
+  pre_crawl_site_queue: test1-pre_crawl_site
+  crawl_site_queue: test1-crawl_site
+  optout_site_queue: test1-optout_site
+  email_confirm_queue: test1-email_confirm
+  optout_verification_queue: test1-optout_verification
+  crawl_google_queue: test1-crawl_google
+  crawler_events: test1-crawler_events
+  ranking_queue: test1-ranking
+  node_optout_queue: test1-node_optout
+  node_verify_queue: test1-node_verify
+  node_email_queue: test1-node_email
+  node_crawl_queue: test1-node_crawl
+  node_pre_crawl_queue: test1-node_pre_crawl
+  node_cache_removal_queue: test1-cache_removal
+
+  id_archive_bucket: deleteme-id-archive-test1-705589134015
+  store_bucket: deleteme-store-test1-705589134015
