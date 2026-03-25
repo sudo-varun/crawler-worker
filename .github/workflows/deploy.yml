@@ -88,7 +88,7 @@ jobs:
           extra_build_args: --build-arg NPM_TOKEN=${{ secrets.GITHUB_TOKEN }} --build-arg ENVIRONMENT=${{ env.ENVIRONMENT }}
 
       - name: Get kubeconfig
-        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        uses: aws-actions/aws-secretsmanager-get-secrets@v3
         with:
           secret-ids: |
             KUBE_CONFIG_DATA, ${{ env.ENVIRONMENT }}/kubeconfig
